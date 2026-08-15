@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KBMODS 2D — KBStation</title>
+<style>
+  /* ===== GENEL AYARLAR ===== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg:       #0d0f1a;
+    --bg2:      #131629;
+    --bg3:      #1a1f35;
+    --accent:   #5b6ef5;
+    --accent2:  #a78bfa;
+    --green:    #34d399;
+    --red:      #f87171;
+    --yellow:   #fbbf24;
+    --text:     #e2e8f0;
+    --text2:    #94a3b8;
+    --border:   #2a3050;
+    --card:     #161b2e;
+    --radius:   12px;
+    --font:     'Segoe UI', system-ui, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+  }
+
+  /* ===== SAYFA SİSTEMİ ===== */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ===== BUTONLAR ===== */
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--font);
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #4a5ce0; transform: translateY(-1px); }
+  .btn-success { background: var(--green); color: #0d1117; }
+  .btn-success:hover { background: #28b87d; }
+  .btn-danger  { background: var(--red); color: #fff; }
+  .btn-danger:hover  { background: #e05252; }
+  .btn-ghost  { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+  .btn-ghost:hover  { border-color: var(--accent); color: var(--accent); }
+  .btn-full { width: 100%; }
+
+  /* ===== INPUT ===== */
+  input, textarea, select {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    padding: 10px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+
+  /* ===== TOAST BİLDİRİM ===== */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); padding: 12px 20px;
+    border-radius: 10px; font-size: 14px;
+    display: none; z-index: 9999;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from { transform: translateX(40px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+
+  /* ==================== */
+  /* === GİRİŞ SAYFASI === */
+  /* ==================== */
+  #page-auth {
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse at 50% 0%, #1a1f4a 0%, var(--bg) 70%);
+  }
+
+  .auth-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .logo {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .logo-title {
+    font-size: 28px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+  }
+  .logo-sub {
+    font-size: 12px;
+    color: var(--text2);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .auth-tabs {
+    display: flex;
+    background: var(--bg3);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 24px;
+  }
+  .auth-tab {
+    flex: 1; padding: 8px;
+    text-align: center;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+  .auth-tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .auth-form { display: none; flex-direction: column; gap: 14px; }
+  .auth-form.active { display: flex; }
+
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* ===================== */
+  /* === NAVBAR (ÜSTBAR) === */
+  /* ===================== */
+  .navbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo {
+    font-size: 18px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-link {
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    font-family: var(--font);
+  }
+  .nav-link:hover, .nav-link.active { background: var(--bg3); color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: var(--bg3);
+    overflow: hidden;
+  }
+
+  /* ===== DECOIN ROZETİ ===== */
+  .decoin-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #3b2507;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(251,191,36,0.3);
+  }
+  .decoin-badge.pop { animation: decoinPop 0.5s ease; }
+  @keyframes decoinPop { 0%{transform:scale(1);} 40%{transform:scale(1.25);} 100%{transform:scale(1);} }
+
+  /* ======================= */
+  /* === DASHBOARD SAYFASI === */
+  /* ======================= */
+  .main-content {
+    flex: 1;
+    padding: 32px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .page-title span { color: var(--accent); }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .stat-card .stat-icon { font-size: 28px; }
+  .stat-card .stat-value { font-size: 28px; font-weight: 800; }
+  .stat-card .stat-label { font-size: 12px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .quick-actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .quick-action {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    flex: 1;
+    min-width: 160px;
+  }
+  .quick-action:hover { border-color: var(--accent); background: var(--bg3); transform: translateY(-2px); }
+  .quick-action .qa-icon { font-size: 24px; }
+
+  /* Oyun Kartı */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .game-card:hover { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(91,110,245,0.2); }
+  .game-thumb {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    background: var(--bg3);
+  }
+  .game-info { padding: 12px; }
+  .game-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .game-meta { font-size: 12px; color: var(--text2); }
+  .game-actions { display: flex; gap: 6px; padding: 0 12px 12px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--text2);
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { margin-bottom: 16px; }
+
+  /* ==================== */
+  /* === AVATAR SAYFASI === */
+  /* ==================== */
+  .avatar-builder {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+  }
+
+  .avatar-preview-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 360px;
+  }
+
+  /* SVG Avatar */
+  .avatar-svg { width: 180px; height: 220px; }
+
+  .avatar-options {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .option-group { display: flex; flex-direction: column; gap: 10px; }
+  .option-label { font-size: 12px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+  .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-swatch {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: all 0.15s;
+  }
+  .color-swatch.selected { border-color: #fff; transform: scale(1.2); }
+
+  .style-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .style-btn {
+    padding: 6px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text);
+    transition: all 0.15s;
+    font-family: var(--font);
+  }
+  .style-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .style-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ===== AVATAR SEKMELERİ (Özelleştir / Mağaza) ===== */
+  .avatar-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .avatar-tab {
+    padding: 8px 18px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 700; color: var(--text2);
+    background: var(--card); border: 1px solid var(--border);
+  }
+  .avatar-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .avatar-panel { display: none; }
+  .avatar-panel.active { display: block; }
+
+  /* ===== MAĞAZA ===== */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  .shop-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .shop-item.owned { border-color: var(--green); }
+  .shop-item .shop-icon { font-size: 34px; margin-bottom: 8px; }
+  .shop-item .shop-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .shop-item .shop-price {
+    font-size: 12px; color: #3b2507; font-weight: 800;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    display: inline-block; padding: 2px 10px; border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .shop-item button { width: 100%; font-size: 12px; padding: 8px; }
+
+  /* ======================== */
+  /* === OYUN YAPICI (EDİTÖR) === */
+  /* ======================== */
+  .maker-layout {
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .maker-toolbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .tool-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+    background: var(--bg3);
+    color: var(--text);
+    font-family: var(--font);
+    width: 100%;
+    text-align: left;
+  }
+  .tool-item:hover { border-color: var(--accent); }
+  .tool-item.active { border-color: var(--accent); background: rgba(91,110,245,0.2); }
+  .tool-item .ti { font-size: 18px; }
+
+  .maker-canvas-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .maker-canvas-bar {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--bg2);
+  }
+  .maker-canvas-bar span { font-size: 12px; color: var(--text2); }
+
+  #gameCanvas {
+    display: block;
+    cursor: crosshair;
+    background: #1a2a3a;
+    flex: 1;
+  }
+
+  /* ======================== */
+  /* === GALERİ (BROWSE) === */
+  /* ======================== */
+  .browse-header {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .browse-search {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  /* === OYUN OYNATICI === */
+  #page-play {
+    background: #000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 16px;
+  }
+  #play-bar {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 24px;
+    background: var(--bg2);
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+  #play-title { font-weight: 700; flex: 1; }
+  #playCanvas { display: block; background: #1a2a3a; border: 2px solid var(--border); }
+  #play-controls {
+    color: var(--text2);
+    font-size: 13px;
+    padding: 8px;
+    text-align: center;
+  }
+
+  /* ===== MOBİL DOKUNMATİK KONTROLLER ===== */
+  #touch-controls {
+    display: none;
+    position: fixed; bottom: 16px; left: 0; right: 0;
+    justify-content: space-between;
+    padding: 0 24px;
+    z-index: 50;
+    pointer-events: none;
+  }
+  #touch-controls button {
+    pointer-events: auto;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(91,110,245,0.85);
+    color: #fff;
+    font-size: 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  }
+  #touch-controls .tc-move { display: flex; gap: 12px; }
+  @media (hover: none) and (pointer: coarse) {
+    #touch-controls { display: flex; }
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .avatar-builder { grid-template-columns: 1fr; }
+    .maker-layout { grid-template-columns: 1fr; }
+    .maker-toolbar { flex-direction: row; flex-wrap: wrap; overflow-x: auto; }
+    .quick-action { min-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================== -->
+<!-- TOAST BİLDİRİM -->
+<!-- ============================== -->
+<div id="toast"></div>
+
+<!-- ============================== -->
+<!-- SAYFA 1: GİRİŞ / KAYIT -->
+<!-- ============================== -->
+<div id="page-auth" class="page active">
+  <div class="auth-box">
+    <div class="logo">
+      <div class="logo-title">KBMODS 2D</div>
+      <div class="logo-sub">KBStation Platform</div>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" onclick="switchTab('login')">Giriş Yap</div>
+      <div class="auth-tab" onclick="switchTab('register')">Kayıt Ol</div>
+    </div>
+
+    <!-- Giriş Formu -->
+    <div id="form-login" class="auth-form active">
+      <div>
+        <label class="form-label">Kullanıcı Adı</label>
+        <input id="login-user" type="text" placeholder="kullanıcı adın">
+      </div>
+      <div>
+        <label class="form-label">Şifre</label>
+        <input id="login-pass" type="password" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">Giriş Yap</button>
+    </div>
+
+    <!-- Kayıt Formu -->
+    <div id="form-register" class="auth-form">
+      <div>
+        <label class="form-label">Kullanıcı Adı</label>
+        <input id="reg-user" type="text" placeholder="kullanıcı adın (en az 3 harf)">
+      </div>
+      <div>
+        <label class="form-label">Şifre</label>
+        <input id="reg-pass" type="password" placeholder="en az 6 karakter">
+      </div>
+      <div>
+        <label class="form-label">Şifre Tekrar</label>
+        <input id="reg-pass2" type="password" placeholder="şifreni tekrar yaz">
+      </div>
+      <button class="btn btn-success btn-full" onclick="doRegister()">Kayıt Ol</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- SAYFA 2: DASHBOARD -->
+<!-- ============================== -->
+<div id="page-dashboard" class="page">
+  <nav class="navbar">
+    <div class="nav-logo">KBMODS 2D</div>
+    <div class="nav-links">
+      <button class="nav-link active" onclick="goTo('dashboard')">🏠 Ana Sayfa</button>
+      <button class="nav-link" onclick="goTo('browse')">🎮 Oyunlar</button>
+      <button class="nav-link" onclick="goTo('maker')">🛠️ Oyun Yap</button>
+      <button class="nav-link" onclick="goTo('avatar')">👤 Avatar</button>
+    </div>
+    <div class="nav-right">
+      <div class="decoin-badge decoin-display">🪙 0</div>
+      <div class="nav-avatar" id="nav-avatar-icon" onclick="goTo('avatar')" title="Avatarın"></div>
+      <button class="btn btn-ghost" style="font-size:12px" onclick="doLogout()">Çıkış</button>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-title">Merhaba, <span id="dash-username">Oyuncu</span>! 👋</div>
+
+    <!-- İstatistikler -->
+    <div class="cards-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🎮</div>
+        <div class="stat-value" id="stat-games">0</div>
+        <div class="stat-label">Oyunum</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">▶️</div>
+        <div class="stat-value" id="stat-plays">0</div>
+        <div class="stat-label">Oynama</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🪙</div>
+        <div class="stat-value decoin-display">0</div>
+        <div class="stat-label">Decoin</div>
+      </div>
+    </div>
+    <div id="decoin-info-banner" style="display:none;background:var(--card);border:1px dashed var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:24px;font-size:13px;color:var(--text2)"></div>
+
+    <!-- Hızlı Eylemler -->
+    <div class="section-title">Hızlı Eylemler</div>
+    <div class="quick-actions">
+      <div class="quick-action" onclick="goTo('maker')">
+        <span class="qa-icon">🛠️</span>
+        <div>
+          <div>Oyun Yap</div>
+          <div style="font-size:12px;color:var(--text2);font-weight:400">Yeni oyun oluştur</div>
+        </div>
+      </div>
+      <div class="quick-action" onclick="goTo('browse')">
+        <span class="qa-icon">🎮</span>
+        <div>
+          <div>Oyunlara Bak</div>
+          <div style="font-size:12px;color:var(--text2);font-weight:400">Oyna ve keşfet</div>
+        </div>
+      </div>
+      <div class="quick-action" onclick="goTo('avatar')">
+        <span class="qa-icon">👤</span>
+        <div>
+          <div>Avatarını Düzenle</div>
+          <div style="font-size:12px;color:var(--text2);font-weight:400">Karakterini özelleştir</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benim Oyunlarım -->
+    <div class="section-title">Benim Oyunlarım</div>
+    <div id="my-games-container"></div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- SAYFA 3: AVATAR -->
+<!-- ============================== -->
+<div id="page-avatar" class="page">
+  <nav class="navbar">
+    <div class="nav-logo">KBMODS 2D</div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="goTo('dashboard')">🏠 Ana Sayfa</button>
+      <button class="nav-link" onclick="goTo('browse')">🎮 Oyunlar</button>
+      <button class="nav-link" onclick="goTo('maker')">🛠️ Oyun Yap</button>
+      <button class="nav-link active" onclick="goTo('avatar')">👤 Avatar</button>
+    </div>
+    <div class="nav-right">
+      <div class="decoin-badge decoin-display">🪙 0</div>
+      <button class="btn btn-ghost" style="font-size:12px" onclick="doLogout()">Çıkış</button>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-title">👤 <span>Avatar</span> Düzenle</div>
+    <div class="avatar-tabs">
+      <div class="avatar-tab active" onclick="switchAvatarTab('customize')">🎨 Özelleştir</div>
+      <div class="avatar-tab" onclick="switchAvatarTab('shop')">🛒 Mağaza</div>
+    </div>
+
+    <div id="avatar-panel-customize" class="avatar-panel active">
+    <div class="avatar-builder">
+      <!-- Önizleme -->
+      <div class="avatar-preview-box">
+        <svg id="avatarSVG" class="avatar-svg" viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- Gövde -->
+          <rect id="av-body" x="55" y="110" width="70" height="80" rx="10" fill="#5b6ef5"/>
+          <!-- Baş -->
+          <circle id="av-head" cx="90" cy="80" r="40" fill="#f5c6a0"/>
+          <!-- Gözler -->
+          <g id="av-eyes">
+            <circle cx="76" cy="76" r="6" fill="#1a1f35"/>
+            <circle cx="104" cy="76" r="6" fill="#1a1f35"/>
+            <circle cx="78" cy="74" r="2" fill="#fff"/>
+            <circle cx="106" cy="74" r="2" fill="#fff"/>
+          </g>
+          <!-- Ağız -->
+          <path id="av-mouth" d="M78 94 Q90 104 102 94" stroke="#c0785a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <!-- Kollar -->
+          <rect id="av-arm-l" x="25" y="112" width="28" height="16" rx="8" fill="#5b6ef5"/>
+          <rect id="av-arm-r" x="127" y="112" width="28" height="16" rx="8" fill="#5b6ef5"/>
+          <!-- Bacaklar -->
+          <rect id="av-leg-l" x="58" y="186" width="24" height="30" rx="8" fill="#2a3050"/>
+          <rect id="av-leg-r" x="98" y="186" width="24" height="30" rx="8" fill="#2a3050"/>
+          <!-- Saç -->
+          <path id="av-hair" d="M50 72 Q90 30 130 72 Q120 42 90 38 Q60 42 50 72Z" fill="#3b2507"/>
+          <!-- Aksesuar (şapka - default gizli) -->
+          <rect id="av-hat" x="54" y="42" width="72" height="14" rx="4" fill="#f59e0b" display="none"/>
+          <rect id="av-hat2" x="46" y="54" width="88" height="8" rx="4" fill="#f59e0b" display="none"/>
+          <!-- Mağaza aksesuarları -->
+          <g id="av-crown" display="none">
+            <path d="M52 48 L64 24 L78 42 L90 20 L102 42 L116 24 L128 48 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+            <circle cx="90" cy="20" r="4" fill="#f87171"/>
+          </g>
+          <ellipse id="av-halo" cx="90" cy="24" rx="26" ry="7" fill="none" stroke="#fde68a" stroke-width="4" display="none"/>
+          <g id="av-glasses" display="none">
+            <circle cx="76" cy="76" r="11" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+            <circle cx="104" cy="76" r="11" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+            <line x1="87" y1="76" x2="93" y2="76" stroke="#1a1a1a" stroke-width="3"/>
+          </g>
+          <path id="av-mustache" d="M70 92 Q80 98 90 92 Q100 98 110 92 Q100 90 90 94 Q80 90 70 92Z" fill="#3b2507" display="none"/>
+        </svg>
+      </div>
+
+      <!-- Seçenekler -->
+      <div class="avatar-options">
+        <div class="option-group">
+          <div class="option-label">🎨 Ten Rengi</div>
+          <div class="color-row" id="skin-colors">
+            <div class="color-swatch selected" style="background:#f5c6a0" data-val="#f5c6a0" onclick="setSkin(this)"></div>
+            <div class="color-swatch" style="background:#e8a87c" data-val="#e8a87c" onclick="setSkin(this)"></div>
+            <div class="color-swatch" style="background:#d4845a" data-val="#d4845a" onclick="setSkin(this)"></div>
+            <div class="color-swatch" style="background:#a05c38" data-val="#a05c38" onclick="setSkin(this)"></div>
+            <div class="color-swatch" style="background:#5c3317" data-val="#5c3317" onclick="setSkin(this)"></div>
+            <div class="color-swatch" style="background:#ffe0d0" data-val="#ffe0d0" onclick="setSkin(this)"></div>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label">👕 Kıyafet Rengi</div>
+          <div class="color-row" id="shirt-colors">
+            <div class="color-swatch selected" style="background:#5b6ef5" data-val="#5b6ef5" onclick="setShirt(this)"></div>
+            <div class="color-swatch" style="background:#34d399" data-val="#34d399" onclick="setShirt(this)"></div>
+            <div class="color-swatch" style="background:#f87171" data-val="#f87171" onclick="setShirt(this)"></div>
+            <div class="color-swatch" style="background:#fbbf24" data-val="#fbbf24" onclick="setShirt(this)"></div>
+            <div class="color-swatch" style="background:#a78bfa" data-val="#a78bfa" onclick="setShirt(this)"></div>
+            <div class="color-swatch" style="background:#f0f0f0" data-val="#f0f0f0" onclick="setShirt(this)"></div>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label">💇 Saç Rengi</div>
+          <div class="color-row" id="hair-colors">
+            <div class="color-swatch selected" style="background:#3b2507" data-val="#3b2507" onclick="setHair(this)"></div>
+            <div class="color-swatch" style="background:#f5c518" data-val="#f5c518" onclick="setHair(this)"></div>
+            <div class="color-swatch" style="background:#d4845a" data-val="#d4845a" onclick="setHair(this)"></div>
+            <div class="color-swatch" style="background:#888" data-val="#888" onclick="setHair(this)"></div>
+            <div class="color-swatch" style="background:#1a1a1a" data-val="#1a1a1a" onclick="setHair(this)"></div>
+            <div class="color-swatch" style="background:#e060a0" data-val="#e060a0" onclick="setHair(this)"></div>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-label">🎩 Aksesuar</div>
+          <div class="style-row">
+            <button id="acc-btn-none" class="style-btn selected" onclick="setAccessory(this,'none')">Yok</button>
+            <button id="acc-btn-hat" class="style-btn" onclick="setAccessory(this,'hat')">Şapka (bedava)</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-full" onclick="saveAvatar()">💾 Avatarı Kaydet</button>
+      </div>
+    </div>
+    </div>
+
+    <!-- Mağaza Paneli -->
+    <div id="avatar-panel-shop" class="avatar-panel">
+      <p style="color:var(--text2);font-size:13px;margin-bottom:16px">
+        Aksesuarları Decoin ile satın al, avatarına giydir. Decoin kazanmak için oyun oyna!
+      </p>
+      <div class="shop-grid" id="shop-grid-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- SAYFA 4: OYUN YAPICI -->
+<!-- ============================== -->
+<div id="page-maker" class="page">
+  <nav class="navbar">
+    <div class="nav-logo">KBMODS 2D</div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="goTo('dashboard')">🏠 Ana Sayfa</button>
+      <button class="nav-link" onclick="goTo('browse')">🎮 Oyunlar</button>
+      <button class="nav-link active" onclick="goTo('maker')">🛠️ Oyun Yap</button>
+      <button class="nav-link" onclick="goTo('avatar')">👤 Avatar</button>
+    </div>
+    <div class="nav-right">
+      <div class="decoin-badge decoin-display">🪙 0</div>
+      <input id="game-name-input" type="text" placeholder="Oyun adı..." style="width:160px">
+      <button class="btn btn-success" onclick="saveGame()">💾 Kaydet</button>
+      <button class="btn btn-ghost" style="font-size:12px" onclick="doLogout()">Çıkış</button>
+    </div>
+  </nav>
+
+  <div style="padding:16px;flex:1;display:flex;flex-direction:column;gap:16px;max-width:1200px;margin:0 auto;width:100%">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <span style="font-size:13px;color:var(--text2)">Seçili araç:</span>
+      <span id="tool-label" style="font-weight:700;color:var(--accent)">Platform</span>
+      <span style="font-size:13px;color:var(--text2);margin-left:8px">|</span>
+      <span style="font-size:13px;color:var(--text2)">Sol tık: koy &nbsp;|&nbsp; Sağ tık: sil</span>
+      <button class="btn btn-ghost" style="font-size:12px;margin-left:auto" onclick="clearCanvas()">🗑️ Temizle</button>
+      <button class="btn btn-primary" style="font-size:12px" onclick="testGame()">▶️ Test Et</button>
+    </div>
+
+    <div class="maker-layout" style="flex:1">
+      <!-- Araçlar -->
+      <div class="maker-toolbar">
+        <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Araçlar</div>
+        <button class="tool-item active" onclick="setTool('platform',this)"><span class="ti">🟫</span> Platform</button>
+        <button class="tool-item" onclick="setTool('ground',this)"><span class="ti">🟩</span> Zemin</button>
+        <button class="tool-item" onclick="setTool('spike',this)"><span class="ti">⚠️</span> Diken</button>
+        <button class="tool-item" onclick="setTool('coin',this)"><span class="ti">🪙</span> Altın</button>
+        <button class="tool-item" onclick="setTool('decoin',this)"><span class="ti">💎</span> Decoin</button>
+        <button class="tool-item" onclick="setTool('trampoline',this)"><span class="ti">🟨</span> Trambolin</button>
+        <button class="tool-item" onclick="setTool('ice',this)"><span class="ti">🧊</span> Buz</button>
+        <button class="tool-item" onclick="setTool('flag',this)"><span class="ti">🏁</span> Bitiş</button>
+        <button class="tool-item" onclick="setTool('spawn',this)"><span class="ti">🟢</span> Başlangıç</button>
+        <div style="font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:8px;margin-bottom:4px">Renkler</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;padding:4px 0">
+          <div class="color-swatch" style="background:#8b5e3c;width:26px;height:26px" onclick="setColor('#8b5e3c')"></div>
+          <div class="color-swatch" style="background:#4a9e4a;width:26px;height:26px" onclick="setColor('#4a9e4a')"></div>
+          <div class="color-swatch" style="background:#5b6ef5;width:26px;height:26px" onclick="setColor('#5b6ef5')"></div>
+          <div class="color-swatch" style="background:#f87171;width:26px;height:26px" onclick="setColor('#f87171')"></div>
+          <div class="color-swatch" style="background:#94a3b8;width:26px;height:26px" onclick="setColor('#94a3b8')"></div>
+          <div class="color-swatch" style="background:#fbbf24;width:26px;height:26px" onclick="setColor('#fbbf24')"></div>
+        </div>
+      </div>
+
+      <!-- Canvas -->
+      <div class="maker-canvas-box">
+        <div class="maker-canvas-bar">
+          <span>Grid: 32px &nbsp;|&nbsp; Canvas: 800×480</span>
+        </div>
+        <canvas id="gameCanvas" width="800" height="480"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- SAYFA 5: GALERİ (BROWSE) -->
+<!-- ============================== -->
+<div id="page-browse" class="page">
+  <nav class="navbar">
+    <div class="nav-logo">KBMODS 2D</div>
+    <div class="nav-links">
+      <button class="nav-link" onclick="goTo('dashboard')">🏠 Ana Sayfa</button>
+      <button class="nav-link active" onclick="goTo('browse')">🎮 Oyunlar</button>
+      <button class="nav-link" onclick="goTo('maker')">🛠️ Oyun Yap</button>
+      <button class="nav-link" onclick="goTo('avatar')">👤 Avatar</button>
+    </div>
+    <div class="nav-right">
+      <div class="decoin-badge decoin-display">🪙 0</div>
+      <button class="btn btn-ghost" style="font-size:12px" onclick="doLogout()">Çıkış</button>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <div class="page-title">🎮 <span>Oyunlar</span></div>
+    <div class="browse-header">
+      <input class="browse-search" id="browse-search" type="text" placeholder="🔍 Oyun ara..." oninput="renderBrowse()">
+    </div>
+    <div id="browse-games-container"></div>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- SAYFA 6: OYUN OYNAT -->
+<!-- ============================== -->
+<div id="page-play" class="page">
+  <div id="play-bar">
+    <button class="btn btn-ghost" style="font-size:12px" onclick="stopPlay()">← Geri</button>
+    <span id="play-title">Oyun</span>
+    <span id="play-score" style="color:var(--yellow);font-weight:700">🎯 0</span>
+    <div class="decoin-badge decoin-display">🪙 0</div>
+    <button class="btn btn-primary" style="font-size:12px" onclick="restartPlay()">🔄 Yeniden</button>
+  </div>
+  <canvas id="playCanvas" width="800" height="480"></canvas>
+  <div id="play-controls">⬅ ➡ hareket &nbsp;|&nbsp; ⬆ veya SPACE zıpla &nbsp;|&nbsp; 🪙 Decoin blokları gerçek Decoin kazandırır!</div>
+  <div id="touch-controls">
+    <div class="tc-move">
+      <button ontouchstart="keys['ArrowLeft']=true" ontouchend="keys['ArrowLeft']=false" onmousedown="keys['ArrowLeft']=true" onmouseup="keys['ArrowLeft']=false">◀</button>
+      <button ontouchstart="keys['ArrowRight']=true" ontouchend="keys['ArrowRight']=false" onmousedown="keys['ArrowRight']=true" onmouseup="keys['ArrowRight']=false">▶</button>
+    </div>
+    <button ontouchstart="keys['Space']=true" ontouchend="keys['Space']=false" onmousedown="keys['Space']=true" onmouseup="keys['Space']=false">⤴</button>
+  </div>
+</div>
+
+<!-- ============================== -->
+<!-- JAVASCRIPT -->
+<!-- ============================== -->
+<script>
+/* ================================================
+   VERİ KATMANI — localStorage yardımcıları
+   ================================================ */
+const DB = {
+  getUsers()  { return JSON.parse(localStorage.getItem('kb_users')  || '{}'); },
+  saveUsers(u){ localStorage.setItem('kb_users', JSON.stringify(u)); },
+  getGames()  { return JSON.parse(localStorage.getItem('kb_games')  || '[]'); },
+  saveGames(g){ localStorage.setItem('kb_games', JSON.stringify(g)); },
+  getSession(){ return localStorage.getItem('kb_session'); },
+  setSession(u){ localStorage.setItem('kb_session', u); },
+  clearSession(){ localStorage.removeItem('kb_session'); },
+  getUser(u)  { return DB.getUsers()[u] || null; },
+  saveUser(u, data){ const us = DB.getUsers(); us[u] = data; DB.saveUsers(us); }
+};
+
+/* ================================================
+   TOAST
+   ================================================ */
+function toast(msg, color='#5b6ef5') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = color;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.style.display='none', 2800);
+}
+
+/* ================================================
+   SAYFA YÖNLENDIRME
+   ================================================ */
+let currentPage = 'auth';
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  currentPage = id;
+  if (id === 'dashboard') refreshDashboard();
+  if (id === 'browse')    renderBrowse();
+  if (id === 'avatar')    loadAvatarData();
+  if (id === 'maker')     initMaker();
+}
+function goTo(page) { showPage(page); }
+
+/* ================================================
+   GİRİŞ / KAYIT SİSTEMİ
+   ================================================ */
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => {
+    t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register'));
+  });
+  document.getElementById('form-login').classList.toggle('active', tab==='login');
+  document.getElementById('form-register').classList.toggle('active', tab==='register');
+}
+
+function doRegister() {
+  const u = document.getElementById('reg-user').value.trim();
+  const p = document.getElementById('reg-pass').value;
+  const p2= document.getElementById('reg-pass2').value;
+  if (u.length < 3) return toast('Kullanıcı adı en az 3 harf!', '#f87171');
+  if (p.length < 6) return toast('Şifre en az 6 karakter!', '#f87171');
+  if (p !== p2)     return toast('Şifreler eşleşmiyor!', '#f87171');
+  const users = DB.getUsers();
+  if (users[u])     return toast('Bu kullanıcı adı alınmış!', '#f87171');
+  users[u] = {
+    username: u, password: p, plays: 0, avatar: defaultAvatar(),
+    decoin: 0, decoinActive: false, lastDecoinTime: Date.now()
+  };
+  DB.saveUsers(users);
+  toast('Hesap oluşturuldu! Giriş yapabilirsin.', '#34d399');
+  switchTab('login');
+}
+
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value;
+  const user = DB.getUser(u);
+  if (!user || user.password !== p) return toast('Kullanıcı adı veya şifre hatalı!', '#f87171');
+  DB.setSession(u);
+  showPage('dashboard');
+  toast(`Hoş geldin, ${u}! 🎮`, '#34d399');
+}
+
+function doLogout() {
+  DB.clearSession();
+  showPage('auth');
+  toast('Çıkış yapıldı.');
+}
+
+function defaultAvatar() {
+  return { skin:'#f5c6a0', shirt:'#5b6ef5', hair:'#3b2507', accessory:'none', owned:['none','hat'] };
+}
+
+/* Eski hesaplarda decoin/ownedAccessories alanları eksik olabilir — tamamla */
+function ensureUserFields(user) {
+  if (user.decoin === undefined) user.decoin = 0;
+  if (user.decoinActive === undefined) user.decoinActive = false;
+  if (user.lastDecoinTime === undefined) user.lastDecoinTime = Date.now();
+  if (!user.avatar) user.avatar = defaultAvatar();
+  if (!user.avatar.owned) user.avatar.owned = ['none', 'hat'];
+  return user;
+}
+
+/* Oturum kontrolü — sayfa yüklenince */
+window.addEventListener('DOMContentLoaded', () => {
+  const s = DB.getSession();
+  if (s) {
+    const user = DB.getUser(s);
+    if (user) {
+      ensureUserFields(user);
+      DB.saveUser(s, user);
+      showPage('dashboard');
+    }
+  }
+  initMakerCanvas();
+  initPlayCanvas();
+  updateDecoinDisplay();
+  setInterval(decoinTick, 20000); // her 20 saniyede bir kontrol et (arka planda birikeni yakalar)
+});
+
+/* ================================================
+   DASHBOARD
+   ================================================ */
+function refreshDashboard() {
+  const u = DB.getSession(); if (!u) return;
+  const user = DB.getUser(u);
+  document.getElementById('dash-username').textContent = u;
+  const myGames = DB.getGames().filter(g => g.author === u);
+  document.getElementById('stat-games').textContent = myGames.length;
+  document.getElementById('stat-plays').textContent = user.plays || 0;
+  renderMyGames(myGames, u);
+  updateNavAvatar(user);
+  updateDecoinDisplay();
+
+  const banner = document.getElementById('decoin-info-banner');
+  if (banner) {
+    if (user.decoinActive) {
+      banner.style.display = 'block';
+      banner.innerHTML = '⏳ Pasif Decoin geliri <b style="color:var(--yellow)">aktif</b> — her 10 dakikada bir otomatik +5 Decoin kazanıyorsun (sekme kapalıyken de birikir, tekrar girdiğinde eklenir).';
+    } else {
+      const kalan = Math.max(0, 10 - (user.plays || 0));
+      banner.style.display = 'block';
+      banner.innerHTML = kalan > 0
+        ? `🎮 <b>${kalan}</b> oyun daha oyna, her 10 dakikada otomatik <b style="color:var(--yellow)">+5 Decoin</b> kazanmaya başla!`
+        : '';
+      if (kalan <= 0) banner.style.display = 'none';
+    }
+  }
+}
+
+/* ================================================
+   DECOIN EKONOMİSİ
+   Kural: toplam 10 oyun oynayınca, her 10 dakikada
+   bir otomatik olarak 5 Decoin kazanılır (sekme
+   kapalı olsa bile, tekrar açılınca birikmiş miktar
+   hesaplanıp eklenir).
+   ================================================ */
+const DECOIN_PLAYS_REQUIRED = 10;
+const DECOIN_INTERVAL_MS = 10 * 60 * 1000; // 10 dakika
+const DECOIN_REWARD = 5;
+
+function updateDecoinDisplay() {
+  const u = DB.getSession();
+  const val = u ? (DB.getUser(u)?.decoin || 0) : 0;
+  document.querySelectorAll('.decoin-display').forEach(el => {
+    el.textContent = (el.classList.contains('stat-value') ? '' : '🪙 ') + val;
+  });
+}
+
+function popDecoinBadges() {
+  document.querySelectorAll('.decoin-badge').forEach(el => {
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  });
+}
+
+// Doğrudan ödül verir (ör. oyun içindeki Decoin bloğunu toplayınca)
+function awardDecoin(amount, msg) {
+  const u = DB.getSession(); if (!u) return;
+  const user = DB.getUser(u);
+  user.decoin = (user.decoin || 0) + amount;
+  DB.saveUser(u, user);
+  updateDecoinDisplay();
+  popDecoinBadges();
+  if (msg) toast(msg, '#fbbf24');
+}
+
+// Bir oyun oynandığında çağrılır — oynama sayısını artırır, şartı kontrol eder
+function registerPlayForDecoin() {
+  const u = DB.getSession(); if (!u) return;
+  const user = DB.getUser(u);
+  user.plays = (user.plays || 0) + 1;
+  if (user.plays >= DECOIN_PLAYS_REQUIRED && !user.decoinActive) {
+    user.decoinActive = true;
+    user.lastDecoinTime = Date.now();
+    toast('🎉 10 oyun oynadın! Artık her 10 dakikada +5 Decoin kazanıyorsun.', '#fbbf24');
+  }
+  DB.saveUser(u, user);
+}
+
+// Periyodik kontrol — pasif gelirin birikmiş kısmını hesaplayıp ekler
+function decoinTick() {
+  const u = DB.getSession(); if (!u) return;
+  const user = DB.getUser(u); if (!user || !user.decoinActive) return;
+  const elapsed = Date.now() - (user.lastDecoinTime || Date.now());
+  const cycles = Math.floor(elapsed / DECOIN_INTERVAL_MS);
+  if (cycles > 0) {
+    user.decoin = (user.decoin || 0) + cycles * DECOIN_REWARD;
+    user.lastDecoinTime += cycles * DECOIN_INTERVAL_MS;
+    DB.saveUser(u, user);
+    updateDecoinDisplay();
+    popDecoinBadges();
+    toast(`🪙 +${cycles * DECOIN_REWARD} Decoin kazandın! (pasif gelir)`, '#fbbf24');
+  }
+}
+
+function updateNavAvatar(user) {
+  const av = document.getElementById('nav-avatar-icon');
+  if (!av) return;
+  const av_data = user.avatar || defaultAvatar();
+  av.style.background = av_data.skin;
+  av.textContent = '😊';
+}
+
+function renderMyGames(games, currentUser) {
+  const c = document.getElementById('my-games-container');
+  if (!games.length) {
+    c.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🎮</div>
+      <p>Henüz oyun yapmadın.</p>
+      <button class="btn btn-primary" onclick="goTo('maker')">🛠️ İlk Oyununu Yap</button>
+    </div>`;
+    return;
+  }
+  c.innerHTML = `<div class="games-grid">${games.map((g,i) => `
+    <div class="game-card">
+      <div class="game-thumb">${g.emoji || '🎮'}</div>
+      <div class="game-info">
+        <div class="game-name">${escHtml(g.name)}</div>
+        <div class="game-meta">Blok: ${g.tiles ? g.tiles.length : 0}</div>
+      </div>
+      <div class="game-actions">
+        <button class="btn btn-primary" style="font-size:12px;flex:1" onclick="playGame(${i})">▶️ Oyna</button>
+        <button class="btn btn-danger" style="font-size:12px" onclick="deleteGame(${i})">🗑️</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+function deleteGame(idx) {
+  const u = DB.getSession();
+  let games = DB.getGames();
+  const myGames = games.filter(g => g.author === u);
+  const target = myGames[idx];
+  const gi = games.indexOf(target);
+  games.splice(gi, 1);
+  DB.saveGames(games);
+  toast('Oyun silindi.', '#f87171');
+  refreshDashboard();
+}
+
+/* ================================================
+   AVATAR SİSTEMİ
+   ================================================ */
+function loadAvatarData() {
+  const u = DB.getSession(); if (!u) return;
+  const user = ensureUserFields(DB.getUser(u));
+  const av = user.avatar;
+  currentAvatar = { ...av };
+  applyAvatarToSVG(av);
+  // Seçili renkleri işaretle
+  markSelected('skin-colors', av.skin);
+  markSelected('shirt-colors', av.shirt);
+  markSelected('hair-colors', av.hair);
+  markFreeAccessory(av.accessory);
+  renderShop();
+  switchAvatarTab('customize');
+}
+
+function switchAvatarTab(tab) {
+  document.querySelectorAll('.avatar-tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'customize') || (i === 1 && tab === 'shop'));
+  });
+  document.getElementById('avatar-panel-customize').classList.toggle('active', tab === 'customize');
+  document.getElementById('avatar-panel-shop').classList.toggle('active', tab === 'shop');
+  if (tab === 'shop') renderShop();
+}
+
+function markFreeAccessory(val) {
+  document.querySelectorAll('.style-row .style-btn').forEach(b => b.classList.remove('selected'));
+  const btn = document.getElementById('acc-btn-' + val);
+  if (btn) btn.classList.add('selected');
+}
+
+/* ================================================
+   AVATAR MAĞAZASI
+   ================================================ */
+const SHOP_ITEMS = [
+  { id: 'crown',    name: 'Altın Taç', icon: '👑', price: 40 },
+  { id: 'halo',     name: 'Melek Halesi', icon: '😇', price: 25 },
+  { id: 'glasses',  name: 'Havalı Gözlük', icon: '🕶️', price: 15 },
+  { id: 'mustache', name: 'Şık Bıyık', icon: '👨', price: 10 }
+];
+
+function renderShop() {
+  const u = DB.getSession(); if (!u) return;
+  const user = ensureUserFields(DB.getUser(u));
+  const grid = document.getElementById('shop-grid-container');
+  if (!grid) return;
+  grid.innerHTML = SHOP_ITEMS.map(item => {
+    const owned = user.avatar.owned.includes(item.id);
+    const equipped = user.avatar.accessory === item.id;
+    return `
+      <div class="shop-item ${owned ? 'owned' : ''}">
+        <div class="shop-icon">${item.icon}</div>
+        <div class="shop-name">${item.name}</div>
+        <div class="shop-price">🪙 ${item.price}</div>
+        ${owned
+          ? `<button class="btn ${equipped ? 'btn-ghost' : 'btn-primary'}" ${equipped ? 'disabled' : ''} onclick="equipShopItem('${item.id}')">${equipped ? '✓ Giyili' : 'Giy'}</button>`
+          : `<button class="btn btn-success" onclick="buyShopItem('${item.id}')">Satın Al</button>`}
+      </div>`;
+  }).join('');
+}
+
+function buyShopItem(id) {
+  const u = DB.getSession(); if (!u) return;
+  const item = SHOP_ITEMS.find(i => i.id === id); if (!item) return;
+  const user = ensureUserFields(DB.getUser(u));
+  if (user.avatar.owned.includes(id)) return;
+  if ((user.decoin || 0) < item.price) return toast('Yeterli Decoin yok! Daha fazla oyun oyna.', '#f87171');
+  user.decoin -= item.price;
+  user.avatar.owned.push(id);
+  DB.saveUser(u, user);
+  toast(`${item.icon} ${item.name} satın alındı!`, '#34d399');
+  updateDecoinDisplay();
+  renderShop();
+}
+
+function equipShopItem(id) {
+  const u = DB.getSession(); if (!u) return;
+  const user = ensureUserFields(DB.getUser(u));
+  if (!user.avatar.owned.includes(id)) return;
+  user.avatar.accessory = id;
+  currentAvatar = { ...user.avatar };
+  DB.saveUser(u, user);
+  applyAvatarToSVG(user.avatar);
+  markFreeAccessory(id);
+  toast('Aksesuar giyildi! ✅', '#34d399');
+  renderShop();
+}
+
+function markSelected(groupId, val) {
+  document.querySelectorAll(`#${groupId} .color-swatch`).forEach(s => {
+    s.classList.toggle('selected', s.dataset.val === val);
+  });
+}
+
+const ACCESSORY_ELEMENT_IDS = {
+  hat: ['av-hat', 'av-hat2'],
+  crown: ['av-crown'],
+  halo: ['av-halo'],
+  glasses: ['av-glasses'],
+  mustache: ['av-mustache']
+};
+
+function applyAvatarToSVG(av) {
+  document.getElementById('av-head').setAttribute('fill', av.skin);
+  document.getElementById('av-arm-l').setAttribute('fill', av.shirt);
+  document.getElementById('av-arm-r').setAttribute('fill', av.shirt);
+  document.getElementById('av-body').setAttribute('fill', av.shirt);
+  document.getElementById('av-hair').setAttribute('fill', av.hair);
+
+  // Önce tüm aksesuarları gizle, sonra sadece seçili olanı göster
+  Object.values(ACCESSORY_ELEMENT_IDS).flat().forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('display', 'none');
+  });
+  const active = ACCESSORY_ELEMENT_IDS[av.accessory];
+  if (active) active.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('display', 'block');
+  });
+}
+
+let currentAvatar = defaultAvatar();
+
+function setSkin(el) {
+  currentAvatar.skin = el.dataset.val;
+  applyAvatarToSVG(currentAvatar);
+  markSelected('skin-colors', currentAvatar.skin);
+}
+function setShirt(el) {
+  currentAvatar.shirt = el.dataset.val;
+  applyAvatarToSVG(currentAvatar);
+  markSelected('shirt-colors', currentAvatar.shirt);
+}
+function setHair(el) {
+  currentAvatar.hair = el.dataset.val;
+  applyAvatarToSVG(currentAvatar);
+  markSelected('hair-colors', currentAvatar.hair);
+}
+function setAccessory(el, val) {
+  currentAvatar.accessory = val;
+  applyAvatarToSVG(currentAvatar);
+  document.querySelectorAll('.style-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveAvatar() {
+  const u = DB.getSession(); if (!u) return;
+  const user = DB.getUser(u);
+  // 'owned' listesini her zaman en güncel DB verisinden al — mağazadan
+  // yapılan satın almalar customize sekmesindeki kaydet ile ezilmesin.
+  user.avatar = { ...currentAvatar, owned: user.avatar.owned || currentAvatar.owned };
+  DB.saveUser(u, user);
+  toast('Avatar kaydedildi! ✅', '#34d399');
+  updateNavAvatar(user);
+}
+
+/* ================================================
+   OYUN EDİTÖRÜ (Canvas)
+   ================================================ */
+const TILE = 32;
+let editorTiles = []; // [{x,y,type,color}]
+let currentTool  = 'platform';
+let currentColor = '#8b5e3c';
+let isDrawing    = false;
+let editorCanvas, editorCtx;
+
+const TOOL_COLORS = {
+  platform:   '#8b5e3c',
+  ground:     '#4a9e4a',
+  spike:      '#f87171',
+  coin:       '#fbbf24',
+  decoin:     '#a78bfa',
+  trampoline: '#fde047',
+  ice:        '#bae6fd',
+  flag:       '#34d399',
+  spawn:      '#5b6ef5'
+};
+
+function initMakerCanvas() {
+  editorCanvas = document.getElementById('gameCanvas');
+  editorCtx    = editorCanvas.getContext('2d');
+  editorCanvas.addEventListener('mousedown', (e) => { isDrawing = true; handleCanvasClick(e); });
+  editorCanvas.addEventListener('mousemove', (e) => { if (isDrawing && e.buttons === 1) handleCanvasClick(e); });
+  editorCanvas.addEventListener('mouseup',   () => isDrawing = false);
+  editorCanvas.addEventListener('contextmenu', (e) => { e.preventDefault(); removeTile(e); });
+  // Mobil dokunmatik destek (parmakla blok koyma)
+  editorCanvas.addEventListener('touchstart', (e) => {
+    e.preventDefault();
+    handleCanvasClick(touchToMouseEvent(e));
+  }, { passive: false });
+  editorCanvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    handleCanvasClick(touchToMouseEvent(e));
+  }, { passive: false });
+  drawEditor();
+}
+
+function initMaker() {
+  drawEditor();
+}
+
+function touchToMouseEvent(e) {
+  const touch = e.touches[0] || e.changedTouches[0];
+  return { clientX: touch.clientX, clientY: touch.clientY };
+}
+
+function getGridPos(e) {
+  const rect = editorCanvas.getBoundingClientRect();
+  const scaleX = editorCanvas.width  / rect.width;
+  const scaleY = editorCanvas.height / rect.height;
+  return {
+    gx: Math.floor((e.clientX - rect.left) * scaleX / TILE),
+    gy: Math.floor((e.clientY - rect.top)  * scaleY / TILE)
+  };
+}
+
+function handleCanvasClick(e) {
+  const {gx, gy} = getGridPos(e);
+  // Spawn ve flag tekil olabilir
+  if (currentTool === 'spawn' || currentTool === 'flag') {
+    editorTiles = editorTiles.filter(t => t.type !== currentTool);
+  }
+  // Aynı yerde zaten var mı?
+  const exists = editorTiles.find(t => t.gx === gx && t.gy === gy);
+  const FIXED_COLOR_TOOLS = ['coin', 'decoin', 'trampoline', 'ice', 'flag', 'spawn'];
+  if (!exists) {
+    editorTiles.push({
+      gx, gy, type: currentTool,
+      color: FIXED_COLOR_TOOLS.includes(currentTool) ? TOOL_COLORS[currentTool] : currentColor
+    });
+  }
+  drawEditor();
+}
+
+function removeTile(e) {
+  const {gx, gy} = getGridPos(e);
+  editorTiles = editorTiles.filter(t => !(t.gx === gx && t.gy === gy));
+  drawEditor();
+}
+
+function setTool(tool, el) {
+  currentTool = tool;
+  currentColor = TOOL_COLORS[tool] || currentColor;
+  document.querySelectorAll('.tool-item').forEach(b => b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('tool-label').textContent = el ? el.textContent.trim() : tool;
+}
+
+function setColor(c) {
+  currentColor = c;
+  document.querySelectorAll('.maker-toolbar .color-swatch').forEach(s => {
+    s.style.border = s.style.background === c ? '3px solid #fff' : '3px solid transparent';
+  });
+}
+
+function clearCanvas() {
+  editorTiles = [];
+  drawEditor();
+  toast('Canvas temizlendi.');
+}
+
+function drawEditor() {
+  if (!editorCtx) return;
+  const ctx = editorCtx;
+  const W = editorCanvas.width, H = editorCanvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#1a2a3a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid çiz
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += TILE) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += TILE) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Tiles çiz
+  editorTiles.forEach(t => drawTile(ctx, t));
+}
+
+function drawTile(ctx, t) {
+  const x = t.gx * TILE, y = t.gy * TILE;
+  ctx.save();
+  switch(t.type) {
+    case 'platform':
+    case 'ground':
+      ctx.fillStyle = t.color;
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x+0.5, y+0.5, TILE-1, TILE-1);
+      break;
+    case 'spike':
+      ctx.fillStyle = t.color || '#f87171';
+      ctx.beginPath();
+      ctx.moveTo(x+TILE/2, y+4);
+      ctx.lineTo(x+TILE-4, y+TILE-4);
+      ctx.lineTo(x+4, y+TILE-4);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    case 'coin':
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(x+TILE/2, y+TILE/2, TILE/2-4, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.font = '14px serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$', x+TILE/2, y+TILE/2);
+      break;
+    case 'decoin':
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath();
+      ctx.moveTo(x+TILE/2, y+4);
+      ctx.lineTo(x+TILE-4, y+TILE/2);
+      ctx.lineTo(x+TILE/2, y+TILE-4);
+      ctx.lineTo(x+4, y+TILE/2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#7c3aed';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      break;
+    case 'trampoline':
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(x+2, y+TILE-10, TILE-4, 8);
+      ctx.strokeStyle = '#ca8a04';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x+2, y+TILE-10, TILE-4, 8);
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(x+6+i*8, y+TILE-10);
+        ctx.lineTo(x+10+i*8, y+TILE-18);
+        ctx.stroke();
+      }
+      break;
+    case 'ice':
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(x, y, TILE, TILE);
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x+0.5, y+0.5, TILE-1, TILE-1);
+      ctx.beginPath();
+      ctx.moveTo(x+6, y+8); ctx.lineTo(x+TILE-6, y+TILE-10);
+      ctx.moveTo(x+TILE-8, y+6); ctx.lineTo(x+8, y+TILE-8);
+      ctx.stroke();
+      break;
+    case 'flag':
+      ctx.fillStyle = '#34d399';
+      ctx.fillRect(x+12, y+4, 3, TILE-8);
+      ctx.beginPath();
+      ctx.moveTo(x+15, y+4); ctx.lineTo(x+TILE-4, y+10); ctx.lineTo(x+15, y+16);
+      ctx.closePath(); ctx.fill();
+      break;
+    case 'spawn':
+      ctx.fillStyle = '#5b6ef5';
+      ctx.beginPath();
+      ctx.arc(x+TILE/2, y+TILE/2, TILE/2-4, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '16px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🟢', x+TILE/2, y+TILE/2);
+      break;
+  }
+  ctx.restore();
+}
+
+function saveGame() {
+  const u = DB.getSession(); if (!u) return;
+  const name = document.getElementById('game-name-input').value.trim();
+  if (!name) return toast('Oyuna bir isim ver!', '#f87171');
+  if (!editorTiles.length) return toast('Önce bazı bloklar koy!', '#f87171');
+  const emojis = ['🎮','🌍','🏔️','🌊','🔥','🌟','⚡','🎯'];
+  const game = {
+    id: Date.now(),
+    name,
+    author: u,
+    tiles: [...editorTiles],
+    emoji: emojis[Math.floor(Math.random()*emojis.length)],
+    createdAt: new Date().toLocaleDateString('tr-TR')
+  };
+  const games = DB.getGames();
+  games.push(game);
+  DB.saveGames(games);
+  toast(`"${name}" kaydedildi! ✅`, '#34d399');
+  document.getElementById('game-name-input').value = '';
+  editorTiles = [];
+  drawEditor();
+}
+
+/* ================================================
+   GALERİ (BROWSE)
+   ================================================ */
+function renderBrowse() {
+  const q = (document.getElementById('browse-search')?.value || '').toLowerCase();
+  let games = DB.getGames();
+  if (q) games = games.filter(g => g.name.toLowerCase().includes(q));
+  const c = document.getElementById('browse-games-container');
+  if (!games.length) {
+    c.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🎮</div>
+      <p>${q ? 'Arama sonucu bulunamadı.' : 'Henüz hiç oyun yok. İlk oyunu sen yap!'}</p>
+    </div>`;
+    return;
+  }
+  const allGames = DB.getGames();
+  c.innerHTML = `<div class="games-grid">${games.map(g => {
+    const idx = allGames.indexOf(g);
+    return `<div class="game-card">
+      <div class="game-thumb">${g.emoji || '🎮'}</div>
+      <div class="game-info">
+        <div class="game-name">${escHtml(g.name)}</div>
+        <div class="game-meta">👤 ${escHtml(g.author)} &nbsp;|&nbsp; 📅 ${g.createdAt || ''}</div>
+      </div>
+      <div class="game-actions">
+        <button class="btn btn-primary" style="font-size:12px;flex:1" onclick="playGame(${idx})">▶️ Oyna</button>
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* ================================================
+   OYUN MOTORU (Platform oyunu)
+   ================================================ */
+let playCtx, playAnim;
+let player, gameState, levelTiles;
+
+function initPlayCanvas() {
+  const c = document.getElementById('playCanvas');
+  playCtx = c.getContext('2d');
+}
+
+function playGame(globalIdx) {
+  const game = DB.getGames()[globalIdx];
+  if (!game) return toast('Oyun bulunamadı!', '#f87171');
+  registerPlayForDecoin();
+  levelTiles = game.tiles;
+  document.getElementById('play-title').textContent = game.name;
+  document.getElementById('play-score').textContent = '🎯 0';
+  showPage('play');
+  startPlay();
+}
+
+function startPlay() {
+  // Spawn noktasını bul
+  const spawn = levelTiles.find(t => t.type === 'spawn') || { gx:1, gy:10 };
+  player = {
+    x: spawn.gx * TILE,
+    y: spawn.gy * TILE,
+    w: 24, h: 28,
+    vx: 0, vy: 0,
+    onGround: false,
+    onIce: false,
+    coins: 0,
+    dead: false,
+    won: false
+  };
+  gameState = { coins: 0, collected: new Set(), collectedDecoin: new Set() };
+  keys = {};
+  if (playAnim) cancelAnimationFrame(playAnim);
+  loop();
+}
+
+let keys = {};
+document.addEventListener('keydown', e => { keys[e.code] = true; });
+document.addEventListener('keyup',   e => { keys[e.code] = false; });
+
+function loop() {
+  update();
+  renderPlay();
+  if (!player.dead && !player.won) playAnim = requestAnimationFrame(loop);
+}
+
+const GRAVITY = 0.5, JUMP = -11, SPEED = 3.5;
+
+function update() {
+  if (player.dead || player.won) return;
+  // Hareket (buz üzerindeyken sürtünme azalır, kayma hissi olur)
+  const friction = player.onIce ? 0.985 : 0.8;
+  const accel = player.onIce ? 0.6 : 1;
+  if (keys['ArrowLeft']  || keys['KeyA']) player.vx = player.onIce ? Math.max(player.vx - accel, -SPEED) : -SPEED;
+  else if (keys['ArrowRight'] || keys['KeyD']) player.vx = player.onIce ? Math.min(player.vx + accel, SPEED) : SPEED;
+  else player.vx *= friction;
+
+  if ((keys['ArrowUp'] || keys['Space'] || keys['KeyW']) && player.onGround) {
+    player.vy = JUMP;
+    player.onGround = false;
+  }
+
+  player.vy += GRAVITY;
+  player.x += player.vx;
+  player.y += player.vy;
+
+  // Ekran sınırı (yatay sarma yok, sadece dur)
+  if (player.x < 0) { player.x = 0; player.vx = 0; }
+  if (player.x + player.w > 800) { player.x = 800 - player.w; player.vx = 0; }
+
+  // Düşme ölümü
+  if (player.y > 500) { player.dead = true; setTimeout(restartPlay, 1500); return; }
+
+  player.onGround = false;
+  player.onIce = false;
+
+  // Tile çarpışma
+  levelTiles.forEach((t, i) => {
+    const tx = t.gx * TILE, ty = t.gy * TILE;
+    if (t.type === 'platform' || t.type === 'ground' || t.type === 'ice') {
+      if (rectsOverlap(player.x, player.y, player.w, player.h, tx, ty, TILE, TILE)) {
+        const overlapL = (player.x + player.w) - tx;
+        const overlapR = (tx + TILE) - player.x;
+        const overlapT = (player.y + player.h) - ty;
+        const overlapB = (ty + TILE) - player.y;
+        const min = Math.min(overlapL, overlapR, overlapT, overlapB);
+        if (min === overlapT && player.vy >= 0) {
+          player.y = ty - player.h; player.vy = 0; player.onGround = true;
+          if (t.type === 'ice') player.onIce = true;
+        }
+        else if (min === overlapB && player.vy < 0) { player.y = ty + TILE; player.vy = 0; }
+        else if (min === overlapL) { player.x = tx - player.w; player.vx = 0; }
+        else if (min === overlapR) { player.x = tx + TILE; player.vx = 0; }
+      }
+    }
+    if (t.type === 'trampoline') {
+      if (rectsOverlap(player.x, player.y, player.w, player.h, tx, ty, TILE, TILE)) {
+        const overlapT = (player.y + player.h) - ty;
+        const overlapB = (ty + TILE) - player.y;
+        const overlapL = (player.x + player.w) - tx;
+        const overlapR = (tx + TILE) - player.x;
+        const min = Math.min(overlapL, overlapR, overlapT, overlapB);
+        if (min === overlapT && player.vy >= 0) {
+          player.y = ty - player.h;
+          player.vy = -19; // güçlü zıplama
+          player.onGround = false;
+        } else if (min !== overlapT) {
+          // yandan/alttan değince normal katı blok gibi davransın
+          if (min === overlapB && player.vy < 0) { player.y = ty + TILE; player.vy = 0; }
+          else if (min === overlapL) { player.x = tx - player.w; player.vx = 0; }
+          else if (min === overlapR) { player.x = tx + TILE; player.vx = 0; }
+        }
+      }
+    }
+    if (t.type === 'decoin' && !gameState.collectedDecoin.has(i)) {
+      if (rectsOverlap(player.x, player.y, player.w, player.h, tx+4, ty+4, TILE-8, TILE-8)) {
+        gameState.collectedDecoin.add(i);
+        awardDecoin(1, '💎 +1 Decoin!');
+      }
+    }
+    if (t.type === 'spike') {
+      if (rectsOverlap(player.x+4, player.y+4, player.w-8, player.h-4, tx+4, ty+8, TILE-8, TILE-12)) {
+        player.dead = true; setTimeout(restartPlay, 1500);
+      }
+    }
+    if (t.type === 'coin' && !gameState.collected.has(i)) {
+      if (rectsOverlap(player.x, player.y, player.w, player.h, tx+4, ty+4, TILE-8, TILE-8)) {
+        gameState.collected.add(i);
+        gameState.coins++;
+        document.getElementById('play-score').textContent = `🎯 ${gameState.coins}`;
+      }
+    }
+    if (t.type === 'flag') {
+      if (rectsOverlap(player.x, player.y, player.w, player.h, tx, ty, TILE, TILE)) {
+        player.won = true; setTimeout(() => { toast('🎉 Tebrikler! Bitirdin!', '#34d399'); }, 300);
+      }
+    }
+  });
+}
+
+function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh) {
+  return ax < bx+bw && ax+aw > bx && ay < by+bh && ay+ah > by;
+}
+
+function renderPlay() {
+  if (!playCtx) return;
+  const ctx = playCtx;
+  ctx.clearRect(0,0,800,480);
+  ctx.fillStyle = '#1a2a3a';
+  ctx.fillRect(0,0,800,480);
+
+  // Arka plan (basit gökyüzü)
+  ctx.fillStyle = '#0f1f33';
+  ctx.fillRect(0,0,800,480);
+  // Yıldızlar (sabit)
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+  [[50,30],[150,80],[300,20],[500,60],[700,40],[600,110],[100,200],[750,180]].forEach(([sx,sy]) => {
+    ctx.fillRect(sx,sy,2,2);
+  });
+
+  // Tiles
+  levelTiles.forEach((t,i) => {
+    if (t.type === 'coin' && gameState.collected.has(i)) return;
+    if (t.type === 'decoin' && gameState.collectedDecoin.has(i)) return;
+    drawTile(ctx, t);
+  });
+
+  // Oyuncu
+  if (!player.dead) {
+    ctx.fillStyle = '#5b6ef5';
+    ctx.fillRect(player.x, player.y, player.w, player.h);
+    // Yüz
+    ctx.fillStyle = '#f5c6a0';
+    ctx.fillRect(player.x+4, player.y, player.w-8, player.h-12);
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(player.x+7, player.y+5, 4, 4);
+    ctx.fillRect(player.x+15, player.y+5, 4, 4);
+  } else {
+    ctx.fillStyle = '#f87171';
+    ctx.font = '32px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('💀', player.x+12, player.y+20);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText('Öldün! Yeniden başlıyor...', 400, 240);
+  }
+
+  if (player.won) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0,0,800,480);
+    ctx.fillStyle = '#34d399';
+    ctx.font = 'bold 40px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('🎉 Tebrikler!', 400, 200);
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(`${gameState.coins} altın topladın!`, 400, 250);
+  }
+}
+
+function stopPlay() {
+  if (playAnim) cancelAnimationFrame(playAnim);
+  showPage('browse');
+}
+function restartPlay() { startPlay(); }
+
+function testGame() {
+  // Geçici olarak kaydet ve test et
+  const u = DB.getSession(); if (!u) return;
+  if (!editorTiles.length) return toast('Önce bazı bloklar koy!', '#f87171');
+  const tmpGame = {
+    id: -1, name: 'Test Oyunu', author: u,
+    tiles: [...editorTiles], emoji: '🔧'
+  };
+  const games = DB.getGames();
+  games.push(tmpGame);
+  DB.saveGames(games);
+  playGame(games.length - 1);
+  // Oynandıktan sonra temp oyunu sil (5 sn sonra)
+  setTimeout(() => {
+    const g = DB.getGames();
+    const idx = g.findIndex(x => x.id === -1);
+    if (idx !== -1) { g.splice(idx,1); DB.saveGames(g); }
+  }, 5000);
+}
+
+/* ================================================
+   YARDIMCI
+   ================================================ */
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
